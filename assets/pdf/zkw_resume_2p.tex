@@ -1,0 +1,193 @@
+\documentclass[10pt,letterpaper]{article}
+
+%========================================================================================
+%   PREAMBLE
+%========================================================================================
+
+%----------- PACKAGES -----------
+\usepackage[margin=0.75in]{geometry}    % Tighter margins for industry resume
+\usepackage[hidelinks]{hyperref}        % For clickable links without ugly boxes
+\usepackage{xcolor}                     % To use custom colors
+\usepackage{fontawesome5}               % For icons (e.g., email, phone, GitHub)
+\usepackage{titlesec}                   % For customizing section titles
+\usepackage{tabularx}                   % For the flexible table in the Skills section
+\usepackage{enumitem}                   % For customizing lists (like itemize and enumerate)
+\usepackage{parskip}                    % Removes paragraph indentation and adds space between them
+
+%----------- COLOR DEFINITION -----------
+\definecolor{myblue}{RGB}{0, 45, 120}  % A professional blue color for the name
+
+%----------- SECTION FORMATTING -----------
+% This creates a horizontal line under each section title
+\titleformat{\section}{\Large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+
+%----------- CUSTOM COMMANDS & ENVIRONMENTS -----------
+% A more robust command for cleaner entries that allows title wrapping
+% Usage: \entry{Title/Degree}{Organization}{Location}{Date}
+\newcommand{\entry}[4]{
+  \noindent
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\bfseries}X r @{}}
+    #1 & \bfseries #4 \\
+  \end{tabularx}
+  \\[-2pt]
+  \textit{#2}, \textit{#3}
+}
+
+% A custom list for tight, clean bullet points
+\newlist{entrylist}{itemize}{2} % Allow two levels of nesting
+
+% -- Style for the first level --
+\setlist[entrylist,1]{
+  label=\textbullet,
+  leftmargin=*,
+  topsep=1pt,
+  partopsep=0pt,
+  itemsep=1pt,
+  parsep=0pt
+}
+% -- Style for the second level (nested) --
+\setlist[entrylist,2]{
+  label=--, % Use a dash for nested items
+  leftmargin=*,
+  topsep=1pt,
+  partopsep=0pt,
+  itemsep=2pt,
+  parsep=0pt
+}
+
+%========================================================================================
+%   DOCUMENT START
+%========================================================================================
+\begin{document}
+
+%----------- HEADER -----------
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r}
+    % --- LEFT SIDE (Name and Title) ---
+    \begin{tabular}[b]{@{}l}
+        {\Huge \bfseries \textcolor{myblue}{Zhengyang Kris Weng}} \\[4pt]
+        {\large Robotic Systems R\&D - Surgical/Humanoid Robotics} \\
+    \end{tabular} &
+
+    % --- RIGHT SIDE (Contact Info) ---
+    \begin{tabular}[b]{@{}r@{\hspace{6pt}}l}
+        \href{mailto:wengmister@gmail.com}{wengmister@gmail.com} & \faEnvelope \\
+        +1-404-661-6575 & \faPhone \\
+        \href{https://wengmister.github.io}{wengmister.github.io} & \faGlobe \\
+    \end{tabular} \\
+\end{tabular*}
+\vspace{2pt}
+\hrule
+\vspace{5pt}
+
+%----------- PROFESSIONAL SUMMARY -----------
+\section*{Professional Summary}
+\vspace{-1pt}
+Robotics engineering lead with 5+ years developing home and surgical robots. Experience spans hardware/software integration, actuator design, calibration, manufacturing tooling, fleet evaluation, and reliability validation. M.S. in Robotics focused on dexterous manipulation, control, and imitation learning.
+
+%----------- EMPLOYMENT -----------
+\section*{Professional Experience}
+
+\entry{Member of Technical Staff}{\href{https://sunday.ai}{Sunday Robotics}}{Redwood City, CA}{Feb 2026 -- Present}
+\begin{entrylist}
+    \item \textbf{Robotics Systems Lead:} Lead an eight-person team supporting Memo's systems integration, product development, and reliability, contributing directly to \href{https://www.sunday.ai/blog/act-2-preview}{research updates} and \href{https://www.sunday.ai/blog/beta}{beta deployments}.
+    \item \textbf{Systems Engineering:} Evaluate, integrate, and debug multiple generations of robot prototypes and subsystems; develop C++/Python motor and sensor drivers, calibration systems, and manufacturing test tooling.
+    \item \textbf{Fleet Evaluation \& Reliability:} Build infrastructure and agents for autonomous fleet operation, failure triage, and large-scale policy rollout and evaluation; validate robot performance across deployment scenarios.
+\end{entrylist}
+
+\entry{Senior Mechanical Engineer}{\href{https://www.jnjmedtech.com/en-US/product-family/monarch}{Johnson \& Johnson MedTech}}{Santa Clara, CA / Remote}{Oct 2022 -- Feb 2026}
+\begin{entrylist}
+    \item \textbf{System Hardware R\&D:} Core team member for v2 robotic arm development, contributing to system specifications, design reviews, and validation strategy for the Monarch robot surgery platform
+    \item \textbf{Verification \& Validation:} Developed test cases and fixtures and conducted V\&V for surgical robotic devices, ensuring compliance with performance and safety requirements
+    \item \textbf{Software Development:} Developed robot calibration software in C++ and designed admittance control visualization prototypes using Python and CoppeliaSim
+    \item \textbf{Innovation \& IP:} Invented fluid management system for Monarch Urology procedures (WO2025257720A1)
+    \item \textbf{Leadership \& Development:} Transitioned to remote part-time work while pursuing M.S. in Robotics (2024-2025), maintaining full project responsibilities and deliverables
+\end{entrylist}
+
+\entry{Mechanical/Robotics Engineer}{\href{https://www.neocis.com/}{Neocis Inc.}}{Miami, FL}{Jun 2021 -- Oct 2022}
+\begin{entrylist}
+    \item \textbf{Mechatronics R\&D:} Designed a 7-DoF robotic guidance arm for the Yomi S robot, including kinematic analysis and component specification. Developed a series of custom compact high-precision joint actuators from scratch
+    \item \textbf{System Integration:} Led build and integration across three prototype arm iterations, achieving sub-millimeter accuracy for robotic dental surgery
+    \item \textbf{Calibration Algorithms:} Developed optical robot kinematic calibration methods using optimization with regularization, enhancing accuracy and robustness
+    \item \textbf{Leadership:} Mentored interns and delivered training to new hires on robotics hardware team
+    \item \textbf{Career Progression:} Promoted to Senior Engineer (Aug 2022) in recognition of leadership and contribution
+\end{entrylist}
+
+
+\entry{Mechanical Engineer Co-op}{\href{https://harmonicbionics.com/}{Harmonic Bionics Inc.}}{Austin, TX}{May 2020 -- Dec 2020}
+\begin{entrylist}
+    \item \textbf{Exoskeleton Development:} Designed robotic systems for 14-DoF rehabilitative upper extremity exoskeleton, including linear sizing mechatronic systems and handheld user interface
+    \item \textbf{Operations:} Launched company machine shop, authored safety SOPs, and manufacturing equipment training
+\end{entrylist}
+
+%----------- EDUCATION -----------
+\section*{Education}
+\entry{M.S. in Robotics}{Northwestern University}{Evanston, IL}{Sep 2024 -- Aug 2025}
+\textit{Focus: Dexterous Manipulation, Kinematic Control, Imitation Learning}
+
+\medskip
+
+\entry{B.S. in Mechanical Engineering}{Georgia Institute of Technology}{Atlanta, GA}{Sep 2016 -- May 2021}
+\textit{Concentration: Robotics and Control Systems}
+
+%----------- Open-Source PROJECTS -----------
+\section*{Open-Source Projects}
+
+\entry{\href{https://github.com/wengmister/hand-tracking-streamer}{Hand Tracking Streamer: Meta Quest VR App for Tracking Hand Landmark Telemetry}}{Zhengyang Kris Weng}{San Jose, CA}{2026}
+\begin{entrylist}
+    \item Developed a lightweight hand telemetry utility and companion SDKs that turn a Meta Quest headset into a precision controller for robotics teleoperation and motion capture. Available on Meta Horizon Store for free
+\end{entrylist}
+
+\entry{\href{https://github.com/wengmister/LeFranX}{LeVR: A Modular VR Teleoperation Framework for Imitation Learning in Dexterous Manipulation}}{Northwestern University}{Evanston, IL}{2025}
+\begin{entrylist}
+    \item Developed modular VR teleoperation framework integrated with LeRobot platform for imitation learning in robotic manipulation
+    \item Released open-source implementation (LeFranX) for Franka robotic arms and RobotEra XHand manipulator with high-frequency teleoperation and imitation learning
+    \item Collected dataset of 100+ expert demonstrations and validated framework with state-of-the-art visuomotor policies
+\end{entrylist}
+
+\entry{\href{https://github.com/wengmister/BiDexHand}{BiDexHand: Open-Source 16-DoF Dexterous Hand}}{Northwestern University}{Evanston, IL}{2024-2025}
+\begin{entrylist}
+    \item Designed low-cost 3D-printed 16-DoF anthropomorphic hand with a complete ROS 2 control stack for joint-level control, functional retargeting, inverse kinematics, simulation and teleoperation functions
+    \item Implemented vision-based calibration using AprilTags and integrated numerical IK solver with MoveIt!2 for real-time control with Franka robot arm
+\end{entrylist}
+
+%----------- TECHNICAL SKILLS -----------
+\section*{Technical Skills}
+\vspace{-2pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}l X @{}}
+    Robotics \& Simulation & Robot kinematics \& dynamics, kinematic calibration, ROS 2, CoppeliaSim, Gazebo, MuJoCo, PyBullet, RViz, Unity \\
+    Software Development & Python (NumPy, Pandas, OpenCV), C++, MATLAB, Git, Linux, Bash \\
+    ML Frameworks & PyTorch, TensorFlow, HF Transformers, scikit-learn \\
+    Mechanical Design & SolidWorks (\href{https://www.credly.com/badges/93b1cdb0-66d7-4a12-ad7e-efe01b6b8977?source=linked_in_profile}{CSWE}), OnShape, Fusion 360, ANSYS FEA, rapid prototyping, 3D printing (SLA, FDM, SLS, MJF) \\
+    Electrical & PCB design (KiCAD), oscilloscope, soldering \\
+    Machining & Milling, lathing, water jetting, laser cutting \\
+    Languages & English (native), Mandarin Chinese (native) \\
+\end{tabularx}
+
+%----------- PUBLICATIONS & PATENTS -----------
+\section*{Publications \& Patents}
+\vspace{-2pt}
+\begin{entrylist}
+    \item \textbf{Z.K. Weng}, M. Elwin, H. Liu, ``LeVR: A Modular VR Teleoperation Framework for Imitation Learning in Dexterous Manipulation'', \textit{arXiv preprint}
+    \item \textbf{Z.K. Weng}, ``BiDexHand: Design and Evaluation of an Open-Source 16-DoF Biomimetic Dexterous Hand'', \textit{IEEE ICRA 2025 Dexterity Workshop}, Spotlight Presentation
+    \item  A. Harapanahalli*, E. Muly*, H. Welch*, T. Brumfiel*, \textbf{Z.K. Weng}*, et al.
+    ``Towards a Biomimetic and Dexterous Robot Avatar: Design, Control, and Kinematics Considerations,''
+    \textit{IEEE/ASME AIM 2020}, Best Late Breaking Results Poster (*equal contribution)
+    \item International Patent WO2025257720A1 — ``Fluid Management System for Medical Procedures''
+    \item US Patent US11842304B2 — ``Accessible Ride Hailing and Transit Platform''
+\end{entrylist}
+
+%----------- AWARDS & RECOGNITION -----------
+\section*{Awards \& Recognition}
+\vspace{-2pt}
+\begin{entrylist}
+    \item IEEE ICRA 2025 Dexterity Workshop — Spotlight Presentation for BiDexHand research
+    \item IEEE AIM 2020 — Best Late Breaking Results Poster for biomimetic robotics
+    \item First Place, 2021 Georgia Tech VIP Innovation Competition (Hardware, Devices \& Robotics)
+    \item Georgia Tech President's Undergraduate Research Award (2021)
+    \item Toyota Mobility Foundation Challenge Winner (2017)
+    \item Certified SolidWorks Expert (\href{https://www.credly.com/badges/93b1cdb0-66d7-4a12-ad7e-efe01b6b8977?source=linked_in_profile}{CSWE}) — Highest mechanical design certification awarded by Dassault Systèmes
+\end{entrylist}
+
+\end{document}
