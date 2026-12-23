@@ -17,13 +17,13 @@
             <img src="assets/images/project_images/impedance-control/formulation.png" alt="Control formulation in task space and joint space" loading="lazy">
         </div>
         <div class="overview-text">
-            <p>A standard impedance objective is to enforce a dynamic relationship of the form: </p>
-            <div class="impedance-equation" role="img" aria-label="M times x double dot plus B times velocity error plus K times position error equals the external force.">
+            <p>For a moving target, I want the tool to respond to an external force like a mass on a spring and damper.</p>
+            <div class="impedance-equation" role="img" aria-label="Mass times acceleration error plus damping times velocity error plus stiffness times position error equals the external force.">
                 <div class="impedance-equation-row">
                     <span class="impedance-term">
                         <span class="impedance-symbol">M</span>
                         <span class="impedance-operator">&times;</span>
-                        <span class="impedance-variable">x&#776;</span>
+                        <span class="impedance-variable">(x&#776; - x&#776;<sub>d</sub>)</span>
                     </span>
                     <span class="impedance-operator">+</span>
                     <span class="impedance-term">
@@ -48,8 +48,8 @@
                         <dd>virtual mass, damping, and stiffness gains</dd>
                     </div>
                     <div class="legend-item">
-                        <dt>x&#776;, x&#775;</dt>
-                        <dd>task-space acceleration and velocity (with desired velocity x&#775;<sub>d</sub>)</dd>
+                        <dt>x, x<sub>d</sub></dt>
+                        <dd>actual and desired position. One dot denotes velocity and two denote acceleration.</dd>
                     </div>
                     <div class="legend-item">
                         <dt>(x - x<sub>d</sub>)</dt>
@@ -61,8 +61,8 @@
                     </div>
                 </dl>
             </div>
-            <p>To achieve this, the controller first compensates gravity and other predictable torques so that only the interaction force remains. This interaction force becomes the input to the virtual MSD model, rather than directly moving the robot. The result is force-driven motion that feels compliant but controlled.</p>
-            <p>Internally, the controller relies on the Recursive Newton-Euler (RNE) algorithm to evaluate the robot's inverse dynamics. RNE provides fast estimates of gravity, Coriolis, and inertial torques, allowing the controller to cancel these “bias forces” before applying the impedance law. This separation is what lets the robot respond as a pure MSD system to external interaction forces.</p>
+            <p>My baseline maps the virtual spring and damper forces to joint torques and compensates for gravity, Coriolis and centrifugal effects. The arm’s posture still determines how much inertia the tool presents.</p>
+            <p>I tried two extensions. The natural-inertia controller anticipates the target’s acceleration and accounts for the changing Jacobian. The shaped-inertia controller also uses a force estimate to set the tool’s apparent mass, which I chose to be 4 kg along each axis.</p>
         </div>
     </div>
 </div>
@@ -80,6 +80,56 @@
                    width="404" height="330" aria-label="EE Trajectory Following with impedance control"></video>
         </div>
     </div>
+</div>
+
+<div class="modal-section wipe-experiment">
+    <h3 class="modal-section-title">Does better tracking mean gentler contact?</h3>
+    <p>I gave the simulated xArm7 the same 20 N push with each controller. Watch the wrist on the right. With shaped inertia, the tool moved 17.5 mm, about twice as far as the others. By the end of the trial it was just 1 mm from its starting point. The other two were still about 5 mm away.</p>
+    <figure class="impedance-replay">
+        <video src="assets/images/project_images/impedance-control/xarm-comparison.mp4" autoplay loop muted playsinline controls preload="auto"
+               width="1296" height="720" aria-label="Three synchronized MuJoCo runs comparing baseline, natural and shaped inertia during a push and a wipe" aria-describedby="impedance-replay-caption"></video>
+        <figcaption id="impedance-replay-caption">The push plays at half speed, then the wipe plays in real time. The force curves show 50 ms averages. The shaded bands and peaks use the raw 500 Hz samples.</figcaption>
+    </figure>
+    <p>For the wipe, I asked the arm to trace a figure eight on a plate tilted 12°. I kept the stiffness and damping gains fixed across all three controllers and set the target 10 mm into the plate, aiming for 10 N of contact force.</p>
+    <figure class="wipe-comparison">
+        <figcaption>
+            <span class="wipe-target">Target path</span>
+            <span class="wipe-actual">Tool path</span>
+            <span class="wipe-peak">Peak force</span>
+        </figcaption>
+        <div class="wipe-trials">
+            <div>
+                <h4>Baseline</h4>
+                <img src="assets/images/project_images/impedance-control/wipe-baseline.svg" width="320" height="140" loading="lazy" alt="Both loops fall short of the target, with peak force near the center.">
+                <dl>
+                    <dt>Path error</dt><dd>18.0 mm</dd>
+                    <dt>Peak force</dt><dd>30.4 N</dd>
+                    <dt>In contact</dt><dd>65.0%</dd>
+                </dl>
+            </div>
+            <div>
+                <h4>Natural inertia</h4>
+                <img src="assets/images/project_images/impedance-control/wipe-natural.svg" width="320" height="140" loading="lazy" alt="The loops are slightly flatter than the baseline. Peak force occurs at the crossing.">
+                <dl>
+                    <dt>Path error</dt><dd>18.3 mm</dd>
+                    <dt>Peak force</dt><dd>30.2 N</dd>
+                    <dt>In contact</dt><dd>65.8%</dd>
+                </dl>
+            </div>
+            <div>
+                <h4>Shaped inertia</h4>
+                <img src="assets/images/project_images/impedance-control/wipe-shaped.svg" width="320" height="140" loading="lazy" alt="The tool follows the outer loops more closely. Peak force occurs just off center.">
+                <dl>
+                    <dt>Path error</dt><dd>13.1 mm</dd>
+                    <dt>Peak force</dt><dd>39.5 N</dd>
+                    <dt>In contact</dt><dd>60.8%</dd>
+                </dl>
+            </div>
+        </div>
+        <p>Path error is the RMS distance from the target along the plate. I counted contact whenever normal force exceeded 0.1 N during the four-second wipe.</p>
+    </figure>
+    <p>Compared with the baseline, shaping inertia cut path error by <strong>27%</strong> and raised peak force by <strong>30%</strong>. The tool also spent less time on the plate. All three forces peaked within 60 ms of the center crossing, so I’d try slowing down there.</p>
+    <p><a href="https://github.com/wengmister/impedance_control_mujoco/blob/064bea2f81ca6ab175274de826fa8a7f8a6073dd/notes/CARTESIAN_COMPARISON.md" target="_blank" rel="noopener noreferrer">Controller equations and results on GitHub</a></p>
 </div>
 
 <div class="modal-section">
@@ -120,7 +170,7 @@
             <img src="assets/images/project_images/impedance-control/reality.png" alt="Workarounds irl" loading="lazy"> 
         </div> 
         <div class="overview-text"> 
-            <p>Simulation makes impedance control look easy: joints are perfectly backdrivable, frictionless, and every commanded torque turns into clean motion.</p> 
+            <p>Joint friction and damping changed the outcome even in simulation. With both disabled, the natural-inertia controller cut RMS error on a free-space 3D path from 5.22 mm to 0.058 mm. With the xArm7 model’s default settings, it nearly tied the baseline at 13.31 mm versus 13.21 mm.</p>
             <p>Real hardware is far less ideal. Gear transmissions add friction, backlash, and large reflected inertia, so the small interaction forces impedance control depends on often vanish inside the drivetrain. That's why a controller that feels smooth in simulation can feel stiff or “numb” on a physical robot - the virtual MSD behavior is still computed, but the mechanics mask it.</p> 
             <p>Modern approaches tackle this from several angles. Quasi-direct-drive (QDD) actuators cut gear ratios to improve backdrivability and torque transparency. High-end robots pair joint torque sensors with high-rate inner loops to cancel friction and nonlinearities. Robots without torque sensing rely on end-effector F/T sensors or admittance control, which recreates compliance through stiff position control rather than true torque transparency.</p> 
         </div> 
