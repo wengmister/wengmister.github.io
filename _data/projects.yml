@@ -161,19 +161,29 @@ franka-teleop:
     - text: "VR App"
       url: "https://github.com/wengmister/quest-wrist-tracker"
 
+rl-pianist:
+  title: "Learning to Play Liszt"
+  technology:
+    - "Reinforcement learning"
+    - "Reward shaping"
+    - "MuJoCo"
+    - "RoboPianist"
+    - "PyTorch"
+    - "Python"
+  external_links:
+    - text: "X ⧉"
+      url: "https://x.com/wengmister/status/2132205788622168352"
+
 bdbach:
-  title: "B.D. Bach - BiDexHand Plays J.S. Bach"
+  title: "B.D. Bach"
   technology:
     - "Robot Calibration"
     - "Kinematic Control"
-    - "Rapid Prototyping"
     - "ROS 2"
-    - "Computer Vision"
-    - "Mechatronics Design"
     - "C++"
   external_links:
-    - text: "Project Repo"
-      url: "https://github.com/wengmister/BiDexHand" 
+    - text: "BiDexHand hardware"
+      url: "https://github.com/wengmister/BiDexHand"
 
 lefranx:
   title: "LeFranX: Behavior Cloning Franka and XHand with LeVR Framework"

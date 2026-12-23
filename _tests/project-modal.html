@@ -81,6 +81,48 @@ const tests = [
         video.scrollIntoView({ block: 'center' });
         await waitFor(() => !video.paused && video.currentTime > 0, 'Restored animation did not autoplay');
     }],
+    ['The piano projects have separate cards and link to each other', async () => {
+        const win = await load();
+        const doc = win.document;
+        const modal = doc.querySelector('.modal');
+        await open(win, 'bdbach');
+        assert(modal.querySelector('iframe[title*="Bach"]'), 'Missing hardware duet');
+        assert(!modal.querySelector('.piano-performance'), 'Simulation appeared in the hardware project');
+        modal.querySelector('a[href="#rl-pianist"]').click();
+        await waitFor(() => modal.querySelector('.piano-performance'), 'Link to the Liszt project failed');
+        modal.querySelector('a[href="#bdbach"]').click();
+        await waitFor(() => modal.querySelector('iframe[title*="Bach"]'), 'Return link to B.D. Bach failed');
+        close(win);
+        await waitFor(() => win.location.hash === '' && !visible(win), 'Closing reopened a related project');
+    }],
+    ['The Liszt performance plays on demand and the chord comparison fits on mobile', async () => {
+        const win = await load();
+        const modal = win.document.querySelector('.modal');
+        await open(win, 'rl-pianist');
+        const cardTags = card(win.document, 'rl-pianist').querySelector('.tech-list');
+        const stack = modal.querySelector('.tech-list');
+        assert(cardTags.textContent.includes('Reward shaping'), 'Missing reward shaping on the card');
+        assert(stack && stack.textContent.includes('Reward shaping'), 'Missing reward shaping in the technology stack');
+        const comparison = modal.querySelector('.chord-comparison').closest('details');
+        assert(!comparison.open, 'Chord example should start collapsed');
+        comparison.querySelector('summary').click();
+        const film = modal.querySelector('video[controls]');
+        const clips = [...modal.querySelectorAll('audio[controls]')];
+        assert(film && film.poster && clips.length === 2, 'Missing performance or listening examples');
+        for (const media of [film, ...clips]) {
+            assert(!media.autoplay, 'Listening examples must wait for user input');
+        }
+        await waitFor(() => [film, ...clips].every(media => media.duration > 0), 'Piano media failed to load');
+        assert(film.videoWidth * 9 === film.videoHeight * 16, 'Expected the widescreen Liszt performance');
+        for (const width of [320, 390, 768, 1024]) {
+            frame.style.width = width + 'px';
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            assert(modal.scrollWidth <= modal.clientWidth, `Piano article overflows at ${width}px`);
+            for (const svg of modal.querySelectorAll('.chord-comparison svg')) {
+                assert(svg.querySelector('use').getBBox().width > 0, 'Missing chord time scale');
+            }
+        }
+    }],
     ['Back and Forward preserve project history', async () => {
         const win = await load();
         await open(win, 'memo');

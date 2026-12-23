@@ -1,0 +1,125 @@
+<div class="modal-section piano-performance">
+    <div>
+        <p>
+            It took me over a month to get the ending of Liszt’s <em>Wilde Jagd</em>
+            under my fingers. After playing Bach with <a class="custom-link" href="#bdbach">BiDexHand</a>,
+            I wanted to see how two robot hands would tackle the same passage.
+        </p>
+    </div>
+    <figure>
+        <video controls playsinline preload="metadata" width="1280" height="720"
+               poster="assets/images/project_images/rl-pianist/liszt-solo.jpg"
+               src="assets/images/project_images/rl-pianist/liszt-solo.mp4"
+               aria-label="Two simulated robot hands play the ending of Liszt’s Wilde Jagd. Piano music only.">
+            <a href="https://x.com/wengmister/status/2132205788622168352">X ⧉</a>
+        </video>
+        <figcaption>
+            The piano sounds come from the keys the simulated hands actually pressed,
+            mistakes and all.
+        </figcaption>
+    </figure>
+    <div>
+        <p>
+            I adapted RoboPianist for two Sharpa Wave hands in MuJoCo and spent about
+            a week training them with reinforcement learning. The policy could see the
+            upcoming MIDI notes. At first, I rewarded it mainly for pressing the right
+            keys and penalized stray notes.
+        </p>
+        <p>
+            A chord could score well and still sound wrong. To my ear, the timing mattered
+            just as much. Sometimes I want all the notes to land together. Other times I’ll
+            roll a chord on purpose. I found that musical judgment much harder to capture
+            in a reward function.
+        </p>
+        <p>
+            When Astra 6.3 came out, I tried using it to refine chord timing offline.
+            In under three hours, the share of chords played in sync rose from
+            <strong>16% to 65%</strong> (52 to 211 of 327 chords).
+        </p>
+    </div>
+</div>
+
+<details class="piano-notes">
+    <summary>Hear one chord tighten from 64 ms to 4 ms</summary>
+    <p>
+        Listen for a second attack in the first take. Two notes in the left hand
+        trail the high B-flat. I kept the piano samples, volume and sustain identical
+        so you can hear the timing alone. Each dot marks a key strike.
+    </p>
+    <div class="chord-comparison">
+        <figure>
+            <figcaption>First take <strong>64 ms</strong></figcaption>
+            <svg viewBox="0 0 340 154" role="img" aria-label="The high B-flat sounds first. F3 and B-flat 3 lag behind by 64 milliseconds.">
+                <defs>
+                    <g id="chord-grid" fill="#4a5b6c" font-size="13">
+                        <path stroke="#d9e2e7" d="M46 4V128 M126 4V128 M206 4V128 M286 4V128"/>
+                        <path stroke="#e9eef1" d="M46 16H326 M46 36H326 M46 56H326 M46 76H326 M46 96H326 M46 116H326"/>
+                        <g text-anchor="end">
+                            <text x="32" y="20">B♭5</text>
+                            <text x="32" y="40">F5</text>
+                            <text x="32" y="60">B♭4</text>
+                            <text x="32" y="80">B♭3</text>
+                            <text x="32" y="100">F3</text>
+                            <text x="32" y="120">D♭3</text>
+                        </g>
+                        <g text-anchor="middle">
+                            <text x="46" y="146">0</text>
+                            <text x="126" y="146">20</text>
+                            <text x="206" y="146">40</text>
+                            <text x="286" y="146">60 ms</text>
+                        </g>
+                    </g>
+                </defs>
+                <use href="#chord-grid"></use>
+                <g fill="currentColor">
+                    <circle cx="46.0" cy="16" r="5"></circle>
+                    <circle cx="99.4" cy="36" r="5"></circle>
+                    <circle cx="64.1" cy="56" r="5"></circle>
+                    <circle cx="302.0" cy="76" r="5"></circle>
+                    <circle cx="303.8" cy="96" r="5"></circle>
+                    <circle cx="113.4" cy="116" r="5"></circle>
+                </g>
+            </svg>
+            <audio controls preload="metadata" aria-label="First take, six notes over 64 milliseconds"
+                   src="assets/images/project_images/rl-pianist/chord-first.mp3"></audio>
+        </figure>
+        <figure>
+            <figcaption>Revised take <strong>4 ms</strong></figcaption>
+            <svg viewBox="0 0 340 154" role="img" aria-label="All six notes fall within four milliseconds of one another.">
+                <use href="#chord-grid"></use>
+                <g fill="currentColor">
+                    <circle cx="46.0" cy="16" r="5"></circle>
+                    <circle cx="51.1" cy="36" r="5"></circle>
+                    <circle cx="49.3" cy="56" r="5"></circle>
+                    <circle cx="54.3" cy="76" r="5"></circle>
+                    <circle cx="61.5" cy="96" r="5"></circle>
+                    <circle cx="53.7" cy="116" r="5"></circle>
+                </g>
+            </svg>
+            <audio controls preload="metadata" aria-label="Revised take, six notes over 4 milliseconds"
+                   src="assets/images/project_images/rl-pianist/chord-revised.mp3"></audio>
+        </figure>
+    </div>
+    <p>
+        I counted a chord as synchronized if every note landed within 50 milliseconds
+        of its written time and the first and last strikes were at most 20 milliseconds apart.
+    </p>
+</details>
+
+<details class="piano-notes">
+    <summary>About the simulation and the music</summary>
+    <p>
+        Thanks to Kevin Zakka and collaborators for RoboPianist. The video shows
+        simulated Flexiv Rizon 4 arms following the hands. I smoothed the arm motion
+        for the video. The chord counts and audio come from the simulated key presses.
+    </p>
+    <p>
+        Franz Liszt, <em>Wilde Jagd</em>, S. 139, No. 8. The simulated performances and
+        chord examples adapt <a class="custom-link" href="https://piano-midi.de/">Bernd Krueger’s MIDI performance</a>
+        via <a class="custom-link" href="https://music.konnektoren.help/about/">Konnektoren</a>
+        under <a class="custom-link" href="https://creativecommons.org/licenses/by-sa/3.0/de/">CC BY-SA 3.0 DE</a>.
+        Piano samples resampled and mixed from Alexander Holm’s
+        <a class="custom-link" href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano v3</a>
+        (<a class="custom-link" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).
+    </p>
+</details>
