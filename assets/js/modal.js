@@ -20,7 +20,10 @@ class ProjectModal {
 
             event.preventDefault();
             if (location.hash !== url.hash) {
-                history.pushState({ projectModal: true }, '', url.hash);
+                // Keep Back working between articles. Close returns to the list in one step.
+                // A visit that began with a direct link has no list entry in this tab.
+                const depth = this.modal.open ? history.state?.projectDepth : 0;
+                history.pushState({ projectDepth: depth == null ? null : depth + 1 }, '', url.hash);
             }
             this.syncWithLocation();
         });
@@ -92,8 +95,8 @@ class ProjectModal {
     closeModal() {
         if (!this.modal.open) return;
         this.hideModal();
-        if (history.state && history.state.projectModal) {
-            history.back();
+        if (history.state?.projectDepth) {
+            history.go(-history.state.projectDepth);
         } else {
             // A directly loaded project has no in-site entry to return to.
             history.replaceState(null, '', location.pathname + location.search);

@@ -32,18 +32,35 @@
             </div>
         </a>
     </li>
+    <li class="project-item" data-project-id="rl-pianist">
+        <a class="project-content" href="#rl-pianist" aria-labelledby="title-rl-pianist">
+            <video src="assets/images/project_images/rl-pianist/liszt-preview.mp4" autoplay loop muted playsinline preload="auto"
+                   width="640" height="480" aria-label="Two simulated robot hands playing Liszt on a grand piano"></video>
+            <div class="project-details">
+                <h3 id="title-rl-pianist">Learning to Play Liszt</h3>
+                <p class="project-subtitle">Reinforcement learning for two simulated hands</p>
+                <p>I trained two robot hands to play the ending of Liszt’s <em>Wilde Jagd</em>. Refining their timing helped them land four times as many chords in sync.</p>
+                <div class="tech-list">
+                    <span class="tech-item">Reinforcement learning</span>
+                    <span class="tech-item">Reward shaping</span>
+                    <span class="tech-item">MuJoCo</span>
+                    <span class="tech-item">RoboPianist</span>
+                </div>
+            </div>
+        </a>
+    </li>
     <li class="project-item" data-project-id="bdbach">
         <a class="project-content" href="#bdbach" aria-labelledby="title-bdbach">
-            <video src="assets/images/project_images/bdbach.mp4" autoplay loop muted playsinline preload="auto"
-                   width="360" height="236" aria-label="BiDexHand playing piano"></video>
+            <video src="assets/images/project_images/bdbach/duet.mp4" autoplay loop muted playsinline preload="auto"
+                   width="480" height="360" aria-label="BiDexHand and me sharing a piano keyboard"></video>
             <div class="project-details">
                 <h3 id="title-bdbach">B.D. Bach</h3>
-                <p class="project-subtitle">BiDexHand plays Bach</p>
-                <p>As a lifelong piano player, I wanted to build a robot that could share the keyboard with me. I taught BiDexHand to interpret MIDI scores and play Baroque music, starting with Bach&#x27;s Well-Tempered Klavier.</p>
+                <p class="project-subtitle">A duet with BiDexHand</p>
+                <p>I mounted BiDexHand on a Franka arm and taught it to play one part of Bach’s <em>Well-Tempered Clavier</em> from a MIDI score. I played the other part alongside it.</p>
                 <div class="tech-list">
                     <span class="tech-item">Dexterous manipulation</span>
                     <span class="tech-item">Kinematic control</span>
-                    <span class="tech-item">C++</span>
+                    <span class="tech-item">ROS 2</span>
                 </div>
             </div>
         </a>
