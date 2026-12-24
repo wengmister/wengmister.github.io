@@ -519,67 +519,146 @@ a:focus-visible, button:focus-visible {
     color: #24617e;
 }
 
+.impedance-formulation {
+    .overview-text > p:first-child {
+        margin-top: 0;
+    }
+
+    h4 {
+        margin: 1rem 0 0.5rem;
+        font-size: 1rem;
+        color: #1f2c3d;
+    }
+
+    var, .impedance-math, dt {
+        font-family: "Cambria Math", "Times New Roman", serif;
+        font-style: italic;
+    }
+
+    sub {
+        font-size: 0.72em;
+        line-height: 0;
+    }
+
+    @media (max-width: 768px) {
+        .overview-image {
+            order: 1;
+            align-self: center;
+            max-width: 420px;
+        }
+    }
+}
+
 .impedance-equation {
-    margin: 15px 0 20px;
-    padding: 18px;
+    padding: 1rem clamp(0.5rem, 3vw, 1rem);
     border-radius: 12px;
     border: 1px solid #d6e2eb;
     background: linear-gradient(135deg, #fafdff, #f1f6fb);
-    font-family: "Courier New", Courier, monospace;
 }
 
-.impedance-equation-row {
+.impedance-math {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: center;
-    gap: 0.75rem;
-    font-size: 1.1rem;
-    color: #1f2c3d;
-}
-
-.impedance-term {
-    display: inline-flex;
     align-items: baseline;
-    gap: 0.25rem;
-}
+    gap: 0.15em 0.3em;
+    font-size: 1.25rem;
+    line-height: 1.45;
+    color: #1f2c3d;
 
-.impedance-symbol {
-    font-weight: 600;
-}
+    span {
+        white-space: nowrap;
+    }
 
-.impedance-variable {
-    font-style: italic;
-}
-
-.impedance-operator {
-    font-weight: 600;
-    color: #4a5b6c;
+    strong {
+        color: #166888;
+    }
 }
 
 .impedance-legend {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0.5rem 1.5rem;
-    margin-top: 12px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem 0.8rem;
+    margin: 0.85rem 0 0;
     font-size: 0.9rem;
-}
-
-.legend-item {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    column-gap: 0.5rem;
-}
-
-.impedance-legend dt {
-    font-weight: 600;
-    margin: 0;
-    color: #2b779b;
-}
-
-.impedance-legend dd {
-    margin: 0;
+    line-height: 1.45;
     color: #4a5b6c;
+
+    dt {
+        font-size: 1.05rem;
+        font-weight: bold;
+        color: #24617e;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.impedance-tabs {
+    display: grid;
+    container-type: inline-size;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 3px;
+    background: #e2edf4;
+    border-radius: 10px;
+
+    button {
+        padding: 0.55rem 0.25rem;
+        min-height: 44px;
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: bold;
+        line-height: 1.25;
+        color: #4a5b6c;
+        background: transparent;
+        border: 0;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #edf6fb;
+        color: #165e7f;
+    }
+
+    button[aria-selected="true"] {
+        background: #24617e;
+        color: white;
+    }
+
+    @container (max-width: 350px) {
+        button span {
+            display: block;
+        }
+    }
+}
+
+.impedance-responses {
+    // Share a grid cell so switching formulas keeps the article in place.
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    [role="tabpanel"] {
+        grid-area: 1 / 1;
+        padding-top: 1rem;
+    }
+
+    [aria-hidden="true"] {
+        visibility: hidden;
+    }
+
+    p {
+        margin: 0.65rem 0;
+        line-height: 1.45;
+        font-size: 0.95rem;
+    }
+}
+
+.impedance-tabs button:focus-visible,
+.impedance-responses [role="tabpanel"]:focus-visible {
+    outline: 2px solid #165e7f;
+    outline-offset: 1px;
 }
 
 .wipe-experiment {

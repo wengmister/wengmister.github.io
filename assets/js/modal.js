@@ -1,3 +1,35 @@
+function initControllerTabs(tablist) {
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+
+    function select(active) {
+        for (const tab of tabs) {
+            const selected = tab === active;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            const panel = document.getElementById(tab.getAttribute('aria-controls'));
+            panel.setAttribute('aria-hidden', String(!selected));
+        }
+        active.focus({ preventScroll: true });
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', event => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            let next;
+            switch (event.key) {
+                case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+                case 'ArrowRight': next = (index + 1) % tabs.length; break;
+                case 'Home': next = 0; break;
+                case 'End': next = tabs.length - 1; break;
+                default: return;
+            }
+            event.preventDefault();
+            select(tabs[next]);
+        });
+    });
+}
+
 class ProjectModal {
     constructor() {
         this.modal = document.getElementById('project-modal');
@@ -85,6 +117,7 @@ class ProjectModal {
                     </div>`;
             }
             this.modalDescription.innerHTML = content;
+            this.modalDescription.querySelectorAll('.impedance-tabs').forEach(initControllerTabs);
         } catch (error) {
             if (this.request !== request || !this.modal.open) return;
             this.modalDescription.textContent = 'Sorry, there was an error loading this project. Please close it and try again.';
