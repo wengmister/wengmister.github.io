@@ -87,7 +87,7 @@ hip-exo:
       url: "https://www.epic.gatech.edu/"
 
 dexterous-hand:
-  title: "BiDexHand: 16-DoF Open-Source Biomimetic Dexterous Hand"
+  title: "BiDexHand"
   technology:
     - "Mechatronics Design"
     - "Cable Driven Actuators"
@@ -96,11 +96,13 @@ dexterous-hand:
     - "Virtual Reality"
     - "ROS 2"
   external_links:
-    - text: "GitHub Repo"
+    - text: "GitHub"
       url: "https://github.com/wengmister/BiDexHand"
+    - text: "Video"
+      url: "https://www.youtube.com/watch?v=X8zVKlZNorc"
     - text: "arXiv"
       url: "https://arxiv.org/abs/2504.14712"
-    - text: "CAD - OnShape"
+    - text: "CAD"
       url: "https://cad.onshape.com/documents/01cd86c3e9db901b13d9f00a/w/85362aa967854376c1ce3eaf/e/cdd4272996feef8877266f8c?renderMode=0&uiState=68cf1b877e2df93c37c1cc7c"
 
 robotic-mini-golf:

@@ -129,17 +129,36 @@ const tests = [
         video.scrollIntoView({ block: 'center' });
         await waitFor(() => !video.paused && video.currentTime > 0, 'Restored animation did not autoplay');
     }],
-    ['The piano projects have separate cards and link to each other', async () => {
+    ['B.D. Bach opens from Other projects and returns to its link', async () => {
+        const win = await load();
+        const doc = win.document;
+        assert(!card(doc, 'bdbach'), 'B.D. Bach still has a standalone card');
+        const link = doc.querySelector('.earlier-list a[href="#bdbach"]');
+        assert(link && link.tabIndex === 0, 'Missing keyboard-accessible B.D. Bach link');
+        link.focus();
+        link.click();
+        await waitFor(() => win.location.hash === '#bdbach' && doc.querySelector('.modal iframe[title*="Bach"]'), 'Duet did not open from the list');
+        close(win);
+        await waitFor(() => !visible(win) && win.location.hash === '', 'Closing the duet did not return to the list');
+        assert(doc.activeElement === link, 'Focus did not return to the B.D. Bach link');
+    }],
+    ['BiDexHand features the duet and links through B.D. Bach to Liszt and back', async () => {
         const win = await load();
         const doc = win.document;
         const modal = doc.querySelector('.modal');
-        await open(win, 'bdbach');
-        assert(modal.querySelector('iframe[title*="Bach"]'), 'Missing hardware duet');
+        await open(win, 'dexterous-hand');
+        const preview = modal.querySelector('video[src$="/bdbach/duet.mp4"]');
+        assert(preview, 'Missing duet preview in BiDexHand');
+        await waitFor(() => preview.videoWidth > 0, 'Duet preview failed to load');
+        preview.closest('.overview-section').querySelector('a[href="#bdbach"]').click();
+        await waitFor(() => modal.querySelector('iframe[title*="Bach"]'), 'Missing hardware duet');
         assert(!modal.querySelector('.piano-performance'), 'Simulation appeared in the hardware project');
         modal.querySelector('a[href="#rl-pianist"]').click();
         await waitFor(() => modal.querySelector('.piano-performance'), 'Link to the Liszt project failed');
         modal.querySelector('a[href="#bdbach"]').click();
         await waitFor(() => modal.querySelector('iframe[title*="Bach"]'), 'Return link to B.D. Bach failed');
+        modal.querySelector('a[href="#dexterous-hand"]').click();
+        await waitFor(() => modal.querySelector('video[src$="/bdbach/duet.mp4"]'), 'Return link to BiDexHand failed');
         close(win);
         await waitFor(() => win.location.hash === '' && !visible(win), 'Closing reopened a related project');
     }],
@@ -195,9 +214,9 @@ const tests = [
         await waitFor(() => !visible(win), 'Close did not dismiss the project');
         assert(win.document.activeElement === trigger, 'Focus was not restored to the project link');
     }],
-    ['A direct project link closes without leaving the site', async () => {
-        const win = await load('#memo');
-        await waitFor(() => visible(win), 'Deep link did not open');
+    ['A direct B.D. Bach link still works without a homepage card', async () => {
+        const win = await load('#bdbach');
+        await waitFor(() => visible(win) && win.document.querySelector('.modal iframe[title*="Bach"]'), 'Deep link did not open the duet');
         const length = win.history.length;
         close(win);
         await waitFor(() => !visible(win), 'Deep link could not close');
@@ -240,9 +259,7 @@ const tests = [
     ['Following a related project keeps keyboard focus inside the dialog', async () => {
         const win = await load();
         await open(win, 'dexterous-hand');
-        const link = win.document.querySelector('.modal a[href$="#franka-teleop"]');
-        // Keep the production-domain link in the local test origin.
-        link.href = '#franka-teleop';
+        const link = win.document.querySelector('.modal a[href="#franka-teleop"]');
         link.focus();
         link.click();
         await waitFor(() => win.location.hash === '#franka-teleop', 'Related project did not open');
@@ -273,21 +290,28 @@ const tests = [
             }
         }
     }],
-    ['Project videos fit without overlapping the next section', async () => {
+    ['BiDexHand demos load and fit without overlapping text or adjacent sections', async () => {
         const win = await load();
         await open(win, 'dexterous-hand');
         const modal = win.document.querySelector('.modal');
-        for (const width of [320, 390, 480, 600, 768, 1024]) {
+        const clips = [...modal.querySelectorAll('video')];
+        assert(clips.length, 'Missing hardware demos');
+        await waitFor(() => clips.every(clip => clip.videoWidth > 0), 'Hardware demo failed to load');
+        for (const width of [320, 390, 480, 600, 768, 769, 1024]) {
             frame.style.width = width + 'px';
             await new Promise(resolve => requestAnimationFrame(resolve));
             assert(modal.scrollWidth <= modal.clientWidth, `Dialog overflows at ${width}px`);
             for (const video of modal.querySelectorAll('iframe, video')) {
                 const bounds = video.getBoundingClientRect();
                 const section = video.closest('.overview-section');
+                if (width <= 768 || section.closest('.bidexhand-pair')) {
+                    assert(bounds.top >= section.querySelector('.overview-text').getBoundingClientRect().bottom - 1, `Video precedes its text at ${width}px`);
+                }
                 assert(bounds.right <= modal.getBoundingClientRect().right, `Video exceeds dialog width at ${width}px`);
                 assert(bounds.bottom <= section.getBoundingClientRect().bottom + 1, `Video exceeds its section height at ${width}px`);
-                if (section.nextElementSibling) {
-                    assert(bounds.bottom <= section.nextElementSibling.getBoundingClientRect().top, `Video overlaps the next section at ${width}px`);
+                const next = section.closest('.modal-section').nextElementSibling;
+                if (next) {
+                    assert(bounds.bottom <= next.getBoundingClientRect().top, `Video overlaps the next section at ${width}px`);
                 }
             }
         }

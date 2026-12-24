@@ -429,6 +429,64 @@ a:focus-visible, button:focus-visible {
     margin-bottom: 15px;
 }
 
+.bidexhand-section {
+    margin: 36px 0;
+
+    .modal-section-title {
+        margin-top: 0;
+        text-wrap: balance;
+    }
+
+    .overview-text > p:first-child {
+        margin-top: 0;
+    }
+
+    .overview-text > p:last-child {
+        margin-bottom: 0;
+    }
+
+    iframe {
+        border-radius: 10px;
+    }
+
+    video {
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .overview-image {
+            order: 1;
+            align-self: center;
+            max-width: 420px;
+        }
+    }
+}
+
+.bidexhand-pair {
+    display: grid;
+    gap: 24px;
+
+    video {
+        max-height: 320px;
+        object-fit: contain;
+    }
+
+    @media (min-width: 769px) {
+        grid-template-columns: 1fr 1fr;
+
+        .overview-section {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            align-items: start;
+        }
+
+        .overview-image {
+            align-self: center;
+            max-width: 100%;
+        }
+    }
+}
+
 .piano-performance figure {
     margin: 0;
 }
