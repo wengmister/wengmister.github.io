@@ -35,17 +35,20 @@ const open = async (win, id) => {
 const close = win => win.document.querySelector('.modal-close').click();
 const visible = win => win.getComputedStyle(win.document.querySelector('.modal')).display !== 'none';
 const tests = [
-    ['Impedance tabs switch equations and symbol keys while keeping the target visible', async () => {
+    ['Impedance tabs show one equation and the matching symbol key', async () => {
         const win = await load('#impedance-control');
         const doc = win.document;
         await waitFor(() => doc.querySelector('.impedance-tabs'), 'Controller tabs did not load');
         const card = doc.querySelector('.impedance-equation');
         const tabs = [...card.querySelectorAll('[role="tab"]')];
-        const target = card.querySelector(':scope > [role="math"]');
+        const equations = [...card.querySelectorAll('[role="math"]')];
+        const labels = ['Spring–damper', 'Natural inertia', 'Shaped inertia'];
         const check = index => {
-            assert(target.offsetHeight && win.getComputedStyle(target).visibility === 'visible', 'Main equation hidden');
+            const displayed = equations.filter(eq => eq.offsetHeight && win.getComputedStyle(eq).visibility === 'visible');
+            assert(displayed.length === 1, 'Expected exactly one visible equation');
             assert(card.querySelector(':scope > dl dt'), 'Shared symbol key missing');
             tabs.forEach((tab, i) => {
+                assert(tab.textContent.trim() === labels[i], 'Wrong controller name');
                 const panel = doc.getElementById(tab.getAttribute('aria-controls'));
                 assert(card.contains(panel), 'Response outside the original equation card');
                 const active = i === index;
@@ -53,7 +56,8 @@ const tests = [
                 assert(tab.tabIndex === (active ? 0 : -1), 'Incorrect tab order');
                 assert(panel.getAttribute('aria-labelledby') === tab.id, 'Tab and panel labels differ');
                 assert((win.getComputedStyle(panel).visibility === 'visible') === active, 'Wrong panel visible');
-                assert(panel.querySelector('[role="math"]') && panel.querySelector('dt'), 'Equation or symbol key missing');
+                assert(panel.contains(displayed[0]) === active, 'Wrong equation shown');
+                assert(panel.querySelector('dt'), 'Controller symbol key missing');
             });
         };
         assert(tabs.length === 3, 'Expected three controllers');
@@ -62,6 +66,8 @@ const tests = [
             tab.click();
             check(i);
         });
+        assert(new Set(equations.map(eq => eq.textContent)).size === 3, 'Expected three distinct formulations');
+        assert(equations[2].textContent.includes('M (ẍ − ẍd)'), 'Shaped inertia lost the desired mass term');
         for (const [key, index] of [['End', 2], ['ArrowRight', 0], ['ArrowLeft', 2], ['Home', 0]]) {
             doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true }));
             assert(doc.activeElement === tabs[index], 'Focus did not follow ' + key);
@@ -69,6 +75,8 @@ const tests = [
         }
         for (const width of [320, 390, 768, 820, 1024]) {
             frame.style.width = width + 'px';
+            const damping = equations.map(eq => eq.children[1].getBoundingClientRect().left);
+            assert(Math.max(...damping) - Math.min(...damping) < 1, `Damping term shifts at ${width}px`);
             for (const item of doc.querySelectorAll('.impedance-math, .impedance-tabs button, .impedance-legend')) {
                 assert(item.scrollWidth <= item.clientWidth + 1, `Formula section overflows at ${width}px`);
             }

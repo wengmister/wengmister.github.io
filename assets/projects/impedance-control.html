@@ -19,63 +19,60 @@
         <div class="overview-text">
             <p>For a moving target, I want the tool to respond to an external force like a mass on a spring and damper.</p>
             <div class="impedance-equation">
-                <div class="impedance-math" role="math" aria-label="Mass times acceleration error plus damping times velocity error plus stiffness times position error equals the external force.">
-                    <span>M (ẍ − ẍ<sub>d</sub>)</span>
-                    <span>+ B (ẋ − ẋ<sub>d</sub>)</span>
-                    <span>+ K (x − x<sub>d</sub>)</span>
-                    <span>= F<sub>ext</sub></span>
-                </div>
-                <dl class="impedance-legend">
-                    <dt>M, B, K</dt><dd>Desired mass, damping and stiffness. The diagram uses <var>D</var> for damping.</dd>
-                    <dt>x, x<sub>d</sub></dt><dd>Actual and target tool positions. One dot means velocity and two mean acceleration.</dd>
-                    <dt>F<sub>ext</sub></dt><dd>External force acting on the tool.</dd>
-                    <dt>e, ė, ë</dt><dd>Position error <var>e = x − x<sub>d</sub></var>, velocity error and acceleration error.</dd>
-                </dl>
-
                 <h4>Ideal response in translation</h4>
                 <div class="impedance-tabs" role="tablist" aria-label="Cartesian impedance controller">
-                    <button type="button" role="tab" id="tab-baseline" aria-selected="true" aria-controls="response-baseline">Baseline</button>
+                    <button type="button" role="tab" id="tab-baseline" aria-selected="true" aria-controls="response-baseline">Spring–<span>damper</span></button>
                     <button type="button" role="tab" id="tab-natural" aria-selected="false" aria-controls="response-natural" tabindex="-1">Natural <span>inertia</span></button>
                     <button type="button" role="tab" id="tab-shaped" aria-selected="false" aria-controls="response-shaped" tabindex="-1">Shaped <span>inertia</span></button>
                 </div>
                 <div class="impedance-responses">
                     <div role="tabpanel" id="response-baseline" aria-labelledby="tab-baseline" tabindex="0">
-                        <div class="impedance-math" role="math" aria-label="Apparent mass times acceleration error plus damping and spring terms equals the external force plus apparent mass times the difference between Jacobian drift acceleration and target acceleration.">
-                            <span><strong>Λ(q)</strong> ë + B ė + K e = F<sub>ext</sub></span>
-                            <span><strong>+ Λ(q) (&thinsp;<math aria-label="J dot"><mover><mi>J</mi><mo>˙</mo></mover></math> q̇ − ẍ<sub>d</sub>)</strong></span>
+                        <div class="impedance-math" role="math" aria-label="Apparent mass times the difference between tool acceleration and Jacobian drift acceleration plus damping times velocity error plus stiffness times position error equals the external force.">
+                            <span><strong>Λ(q) (ẍ − <math aria-label="J dot"><mover><mi>J</mi><mo>˙</mo></mover></math> q̇)</strong></span>
+                            <span>+ B (ẋ − ẋ<sub>d</sub>)</span>
+                            <span>+ K (x − x<sub>d</sub>) = F<sub>ext</sub></span>
                         </div>
-                        <p>The extra term on the right can cause tracking error even when no one pushes the tool.</p>
+                        <p>The spring and damper react to position and velocity errors. The controller doesn’t anticipate the target’s acceleration, so the tool can lag even without a push.</p>
                         <dl class="impedance-legend">
-                            <dt>Λ(q)</dt><dd>The apparent mass at the tool for joint angles <var>q</var>.</dd>
+                            <dt>Λ(q)</dt><dd>Apparent mass at the tool for joint angles <var>q</var>.</dd>
                             <dt><math aria-label="J dot"><mover><mi>J</mi><mo>˙</mo></mover></math> q̇</dt><dd>Acceleration from the changing Jacobian. <var>J</var> maps joint velocities <var>q̇</var> to tool velocity, and <math aria-label="J dot"><mover><mi>J</mi><mo>˙</mo></mover></math> is its rate of change.</dd>
-                            <dt>ẍ<sub>d</sub></dt><dd>Target tool acceleration.</dd>
                         </dl>
                     </div>
                     <div role="tabpanel" id="response-natural" aria-labelledby="tab-natural" tabindex="0" aria-hidden="true">
-                        <div class="impedance-math" role="math" aria-label="The arm’s posture-dependent apparent mass times acceleration error plus damping and spring terms equals the external force.">
-                            <span><strong>Λ(q)</strong> ë + B ė + K e = F<sub>ext</sub></span>
+                        <div class="impedance-math" role="math" aria-label="The arm’s apparent mass times acceleration error plus damping times velocity error plus stiffness times position error equals the external force.">
+                            <span><strong>Λ(q) (ẍ − ẍ<sub>d</sub>)</strong></span>
+                            <span>+ B (ẋ − ẋ<sub>d</sub>)</span>
+                            <span>+ K (x − x<sub>d</sub>) = F<sub>ext</sub></span>
                         </div>
-                        <p>Compensating for the target’s acceleration and the changing Jacobian cancels the baseline’s extra term. The controller needs no force measurement.</p>
+                        <p>I compensate for the changing Jacobian and the target’s acceleration. The arm still feels heavier in some postures than others.</p>
                         <dl class="impedance-legend">
-                            <dt>Λ(q)</dt><dd>The arm’s apparent mass at the tool depends on the joint angles <var>q</var>. The same push can produce a different initial acceleration with the arm tucked in or extended.</dd>
+                            <dt>Λ(q)</dt><dd>The apparent mass at the tool depends on the joint angles <var>q</var>. The same push can produce different accelerations as the arm extends.</dd>
+                            <dt>ẍ<sub>d</sub></dt><dd>Target tool acceleration.</dd>
                         </dl>
                     </div>
                     <div role="tabpanel" id="response-shaped" aria-labelledby="tab-shaped" tabindex="0" aria-hidden="true">
-                        <div class="impedance-math" role="math" aria-label="The chosen mass times acceleration error plus damping and spring terms equals the external force.">
-                            <span><strong>M</strong> ë + B ė + K e = F<sub>ext</sub></span>
+                        <div class="impedance-math" role="math" aria-label="Desired mass times acceleration error plus damping times velocity error plus stiffness times position error equals the external force.">
+                            <span><strong>M (ẍ − ẍ<sub>d</sub>)</strong></span>
+                            <span>+ B (ẋ − ẋ<sub>d</sub>)</span>
+                            <span>+ K (x − x<sub>d</sub>) = F<sub>ext</sub></span>
                         </div>
-                        <p>With an accurate force estimate, I get the response in the main equation. At rest on a fixed target, a 20&nbsp;N push gives an initial acceleration of 5&nbsp;m/s².</p>
+                        <p>With an accurate force estimate, the tool responds like the mass I chose. At rest on a fixed target, a 20&nbsp;N push gives an initial acceleration of 5&nbsp;m/s².</p>
                         <dl class="impedance-legend">
-                            <dt>M</dt><dd>I set the apparent mass to 4&nbsp;kg along each axis, independent of the arm’s posture.</dd>
-                            <dt>F<sub>ext</sub></dt><dd>The actual force on the tool. I estimate it using the known push or the previous simulation step’s contact forces.</dd>
+                            <dt>M</dt><dd>Desired mass. I chose 4&nbsp;kg along each axis, independent of the arm’s posture.</dd>
+                            <dt>ẍ<sub>d</sub></dt><dd>Target tool acceleration.</dd>
                         </dl>
                     </div>
                 </div>
+                <dl class="impedance-legend">
+                    <dt>x, x<sub>d</sub></dt><dd>Actual and target tool positions. One dot means velocity and two mean acceleration.</dd>
+                    <dt>B, K</dt><dd>Damping and stiffness. The diagram uses <var>D</var> for damping.</dd>
+                    <dt>F<sub>ext</sub></dt><dd>External force acting on the tool.</dd>
+                </dl>
             </div>
         </div>
     </div>
-    <p>My baseline maps the virtual spring and damper forces to joint torques and compensates for gravity, Coriolis and centrifugal effects. The arm’s posture still determines how much inertia the tool presents.</p>
-    <p>I tried two extensions. The natural-inertia controller anticipates the target’s acceleration and accounts for the changing Jacobian. The shaped-inertia controller also uses a force estimate to set the tool’s apparent mass, which I chose to be 4 kg along each axis.</p>
+    <p>All three controllers use the same spring and damper. I map their forces to joint torques and compensate for gravity, Coriolis and centrifugal effects. The spring–damper controller is the one labeled <strong>Baseline</strong> in the replay below.</p>
+    <p>The natural-inertia controller adds acceleration compensation without needing a force sensor. To shape inertia, I also need a force estimate. In MuJoCo, I use the known push or the contact forces from the previous simulation step.</p>
 </div>
 
 <div class="modal-section">

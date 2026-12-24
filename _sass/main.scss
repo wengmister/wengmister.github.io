@@ -525,7 +525,7 @@ a:focus-visible, button:focus-visible {
     }
 
     h4 {
-        margin: 1rem 0 0.5rem;
+        margin: 0 0 0.65rem;
         font-size: 1rem;
         color: #1f2c3d;
     }
@@ -554,6 +554,12 @@ a:focus-visible, button:focus-visible {
     border-radius: 12px;
     border: 1px solid #d6e2eb;
     background: linear-gradient(135deg, #fafdff, #f1f6fb);
+    container-type: inline-size;
+
+    > .impedance-legend {
+        border-top: 1px solid #d6e2eb;
+        padding-top: 0.85rem;
+    }
 }
 
 .impedance-math {
@@ -570,8 +576,23 @@ a:focus-visible, button:focus-visible {
         white-space: nowrap;
     }
 
+    // Reserve the inertia term's width so the spring and damper stay aligned.
+    span:first-child {
+        min-width: 7em;
+        text-align: right;
+    }
+
     strong {
         color: #166888;
+    }
+
+    @container (max-width: 425px) {
+        font-size: clamp(1rem, 7.5cqi, 1.25rem);
+
+        span:last-child {
+            flex-basis: 100%;
+            text-align: center;
+        }
     }
 }
 
@@ -597,7 +618,6 @@ a:focus-visible, button:focus-visible {
 
 .impedance-tabs {
     display: grid;
-    container-type: inline-size;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 3px;
     background: #e2edf4;
