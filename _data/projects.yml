@@ -172,9 +172,6 @@ rl-pianist:
     - "RoboPianist"
     - "PyTorch"
     - "Python"
-  external_links:
-    - text: "X ⧉"
-      url: "https://x.com/wengmister/status/2132205788622168352"
 
 bdbach:
   title: "B.D. Bach"

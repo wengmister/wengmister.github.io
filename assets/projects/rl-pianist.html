@@ -1,41 +1,48 @@
 <div class="modal-section piano-performance">
     <div>
         <p>
-            It took me over a month to get the ending of Liszt’s <em>Wilde Jagd</em>
-            under my fingers. For <a class="custom-link" href="#bdbach">my Bach duet with
-            BiDexHand</a>, I used inverse kinematics to place the fingers on a real piano.
-            Could two simulated hands learn to play the Liszt passage in a week?
+            For <a class="custom-link" href="#bdbach">my Bach duet with BiDexHand</a>,
+            I used inverse kinematics and rule-based fingering. The rules were
+            so rigid I’d have to redesign the fingering logic for each new piece.
+            And I hadn’t even gotten to phrasing.
         </p>
     </div>
     <figure>
-        <video controls playsinline preload="metadata" width="1280" height="720"
-               poster="assets/images/project_images/rl-pianist/liszt-solo.jpg"
-               src="assets/images/project_images/rl-pianist/liszt-solo.mp4"
-               aria-label="Two simulated robot hands play the ending of Liszt’s Wilde Jagd. Piano music only.">
-            <a href="https://x.com/wengmister/status/2132205788622168352">X ⧉</a>
-        </video>
+        <div class="piano-film">
+            <video controls playsinline preload="metadata" width="864" height="1080"
+                   poster="assets/images/project_images/rl-pianist/liszt-comparison.jpg"
+                   src="assets/images/project_images/rl-pianist/liszt-comparison.mp4"
+                   aria-label="Liszt’s Wilde Jagd played by me, the trained robot, and the robot after timing refinement. Piano music only."></video>
+            <button type="button" hidden aria-label="Play the one-minute comparison">
+                <span>1:00</span>
+            </button>
+        </div>
         <figcaption>
-            The piano sounds come from the keys the simulated hands actually pressed,
-            mistakes and all.
+            See all three takes at 0:47 ·
+            <a class="custom-link" href="https://x.com/wengmister/status/2132205788622168352"
+               target="_blank" rel="noopener noreferrer">Original post on X ↗</a>
         </figcaption>
     </figure>
     <div>
         <p>
-            I adapted RoboPianist for two Sharpa Wave hands in MuJoCo and spent about
-            a week training them with reinforcement learning. The policy could see the
-            upcoming MIDI notes. At first, I rewarded it mainly for pressing the right
-            keys and penalized stray notes.
+            So I tried reinforcement learning on a passage I knew pretty well.
+            It took me over a month to get the ending of Liszt’s <em>Wilde Jagd</em>
+            under my fingers.
         </p>
         <p>
-            A chord could score well and still sound wrong. To my ear, the timing mattered
-            just as much. Sometimes I want all the notes to land together. Other times I’ll
-            roll a chord on purpose. I found that musical judgment much harder to capture
-            in a reward function.
+            I adapted RoboPianist for two Sharpa Wave hands in MuJoCo and spent
+            about a week tuning the RL recipe. At first, I mostly rewarded the
+            hands for hitting the right keys.
         </p>
         <p>
-            When Astra 6.3 came out, I tried using it to refine chord timing offline.
-            In under three hours, the share of chords played in sync rose from
-            <strong>16% to 65%</strong> (52 to 211 of 327 chords).
+            Turns out a chord can score well and still sound wrong. Sometimes
+            I’ll roll a chord on purpose. In the example below, I wanted one
+            clean attack and got two.
+        </p>
+        <p>
+            When Astra 6.3 came out, I tried something different. I went back to
+            that same RL run and used Astra to fine-tune the timing offline.
+            The timing got a lot tighter, and the chords finally sounded right to my ear.
         </p>
     </div>
 </div>
@@ -43,9 +50,9 @@
 <details class="piano-notes">
     <summary>Hear one chord tighten from 64 ms to 4 ms</summary>
     <p>
-        Listen for a second attack in the first take. Two notes in the left hand
-        trail the high B-flat. I kept the piano samples, volume and sustain identical
-        so you can hear the timing alone. Each dot marks a key strike.
+        Listen for two notes in the left hand coming in just after the high B-flat.
+        I kept the piano samples, volume and sustain the same so you can hear
+        the difference in timing. Each dot is a key strike.
     </p>
     <div class="chord-comparison">
         <figure>
@@ -102,19 +109,40 @@
         </figure>
     </div>
     <p>
-        I counted a chord as synchronized if every note landed within 50 milliseconds
-        of its written time and the first and last strikes were at most 20 milliseconds apart.
+        I checked all 327 chords on the same simulated Sharpa Wave hands.
+        I counted a chord as in sync if each note landed within 50&nbsp;ms of
+        its target and the whole chord fit within 20&nbsp;ms.
     </p>
+    <p>
+        In under three hours of offline refinement, the number of chords that
+        passed went from 52 to 211 (<strong>16%&nbsp;to&nbsp;65%</strong>).
+    </p>
+</details>
+
+<details class="piano-notes">
+    <summary>Watch the full robot solo</summary>
+    <video controls playsinline preload="none" width="1280" height="720"
+           poster="assets/images/project_images/rl-pianist/liszt-solo.jpg"
+           src="assets/images/project_images/rl-pianist/liszt-solo.mp4"
+           aria-label="Two simulated Sharpa Wave hands play the ending of Liszt’s Wilde Jagd. Piano music only."></video>
 </details>
 
 <details class="piano-notes">
     <summary>About the simulation and the music</summary>
     <p>
-        Thanks to Kevin Zakka and collaborators for RoboPianist. The video shows
-        simulated Flexiv Rizon 4 arms following the hands. I smoothed the arm motion
-        for the video. The chord counts and audio come from the simulated key presses.
+        The policy could read ahead in the MIDI file and sent commands to the
+        hands at 20&nbsp;Hz. For the Astra pass, I took those same commands
+        and optimized them offline at 100&nbsp;Hz. I didn’t retrain the policy.
     </p>
     <p>
+        That’s me at the top. In the middle, you’re seeing the RL run
+        transferred to RoboPianist’s Shadow Hands. At the bottom are the
+        Sharpa hands after the Astra pass. I smoothed the motion of the
+        simulated Flexiv Rizon 4 arms for the video. What you hear from the
+        robots comes from the keys they pressed, mistakes and all.
+    </p>
+    <p>
+        Thanks to Kevin Zakka and collaborators for RoboPianist.
         Franz Liszt, <em>Wilde Jagd</em>, S. 139, No. 8. The simulated performances and
         chord examples adapt <a class="custom-link" href="https://piano-midi.de/">Bernd Krueger’s MIDI performance</a>
         via <a class="custom-link" href="https://music.konnektoren.help/about/">Konnektoren</a>

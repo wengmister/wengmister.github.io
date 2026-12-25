@@ -173,15 +173,29 @@ const tests = [
         const comparison = modal.querySelector('.chord-comparison').closest('details');
         assert(!comparison.open, 'Chord example should start collapsed');
         comparison.querySelector('summary').click();
-        const film = modal.querySelector('video[controls]');
+        const film = modal.querySelector('.piano-film video');
+        const play = modal.querySelector('.piano-film button');
+        const solo = modal.querySelector('.piano-notes video[controls]');
         const clips = [...modal.querySelectorAll('audio[controls]')];
-        assert(film && film.poster && clips.length === 2, 'Missing performance or listening examples');
-        for (const media of [film, ...clips]) {
+        assert(film?.poster && solo?.poster && clips.length === 2, 'Missing performance or listening examples');
+        assert(!play.hidden && !film.controls && film.paused, 'Comparison should start on the labeled poster');
+        assert(!solo.closest('details').open && solo.preload === 'none', 'Solo should load on demand');
+        for (const media of [film, solo, ...clips]) {
             assert(!media.autoplay, 'Listening examples must wait for user input');
         }
         await waitFor(() => [film, ...clips].every(media => media.duration > 0), 'Piano media failed to load');
-        assert(film.videoWidth * 9 === film.videoHeight * 16, 'Expected the widescreen Liszt performance');
-        for (const width of [320, 390, 768, 1024]) {
+        assert(film.videoWidth * 5 === film.videoHeight * 4, 'Expected the portrait comparison');
+        film.muted = true;
+        play.click();
+        await waitFor(() => film.currentTime > 0, 'Comparison did not play');
+        assert(play.hidden && film.controls, 'Player did not switch to native controls');
+        film.pause();
+        const soloDetails = solo.closest('details');
+        soloDetails.querySelector('summary').click();
+        solo.muted = true;
+        await solo.play();
+        assert(solo.videoWidth * 9 === solo.videoHeight * 16, 'Expected the widescreen Liszt solo');
+        for (const width of [320, 390, 768, 820, 1024]) {
             frame.style.width = width + 'px';
             await new Promise(resolve => requestAnimationFrame(resolve));
             assert(modal.scrollWidth <= modal.clientWidth, `Piano article overflows at ${width}px`);
@@ -189,6 +203,8 @@ const tests = [
                 assert(svg.querySelector('use').getBBox().width > 0, 'Missing chord time scale');
             }
         }
+        soloDetails.querySelector('summary').click();
+        await waitFor(() => solo.paused, 'Closing the solo left it playing');
     }],
     ['Back and Forward preserve project history', async () => {
         const win = await load();

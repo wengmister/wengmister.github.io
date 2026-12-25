@@ -488,14 +488,59 @@ a:focus-visible, button:focus-visible {
 }
 
 .piano-performance figure {
-    margin: 0;
+    max-width: 360px;
+    margin: 0 auto;
 }
 
-.piano-performance video {
+.piano-performance video,
+.piano-notes video {
     display: block;
     width: 100%;
     height: auto;
     border-radius: 10px;
+}
+
+.piano-notes video {
+    margin-top: 12px;
+}
+
+.piano-film {
+    position: relative;
+
+    button {
+        position: absolute;
+        inset: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    span {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 20px;
+        color: white;
+        background: rgba(0, 0, 0, 0.8);
+        font-size: 0.9rem;
+        font-weight: bold;
+    }
+
+    span::before {
+        content: "";
+        border-block: 6px solid transparent;
+        border-left: 10px solid white;
+    }
+
+    button:is(:hover, :focus-visible) span {
+        background: #24617e;
+    }
 }
 
 .piano-performance figcaption {
@@ -504,22 +549,26 @@ a:focus-visible, button:focus-visible {
     color: #4a5b6c;
 }
 
-@media (min-width: 920px) {
+@media (min-width: 820px) {
     .piano-performance {
         display: grid;
-        grid-template-columns: 1fr 51%;
+        grid-template-columns: 1fr 36%;
         column-gap: 32px;
-        align-content: center;
+        grid-template-rows: 1fr auto auto 1fr;
     }
 
     .piano-performance figure {
         grid-column: 2;
-        grid-row: 1 / 3;
+        grid-row: 1 / -1;
         align-self: center;
     }
 
     .piano-performance > div:first-child {
-        align-self: end;
+        grid-row: 2;
+    }
+
+    .piano-performance > div:last-child {
+        grid-row: 3;
     }
 
     .piano-performance > div:last-child p:first-child {

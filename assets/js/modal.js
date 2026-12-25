@@ -1,3 +1,18 @@
+function initPianoFilm(film) {
+    const video = film.querySelector('video');
+    const play = film.querySelector('button');
+    // The browser's control bar covers the timing label on the poster.
+    video.controls = false;
+    play.hidden = false;
+    play.addEventListener('click', () => {
+        play.hidden = true;
+        video.controls = true;
+        video.focus({ preventScroll: true });
+        // Native controls also let the viewer retry if playback is blocked.
+        video.play().catch(() => {});
+    }, { once: true });
+}
+
 function initControllerTabs(tablist) {
     const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
 
@@ -118,6 +133,12 @@ class ProjectModal {
             }
             this.modalDescription.innerHTML = content;
             this.modalDescription.querySelectorAll('.impedance-tabs').forEach(initControllerTabs);
+            this.modalDescription.querySelectorAll('.piano-film').forEach(initPianoFilm);
+            this.modalDescription.querySelectorAll('.piano-notes').forEach(notes => {
+                notes.addEventListener('toggle', () => {
+                    if (!notes.open) notes.querySelectorAll('audio, video').forEach(media => media.pause());
+                });
+            });
         } catch (error) {
             if (this.request !== request || !this.modal.open) return;
             this.modalDescription.textContent = 'Sorry, there was an error loading this project. Please close it and try again.';
